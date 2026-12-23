@@ -458,10 +458,10 @@ export default async function BourbonPage() {
               <div style={{ overflowX: "auto", overflowY: "visible" }}>
                 <table style={{ width: "100%", minWidth: "520px", borderCollapse: "collapse", fontSize: "0.875rem", tableLayout: "fixed" }}>
                   <colgroup>
-                    <col style={{ width: "auto" }} />
+                    <col style={{ width: "180px" }} />
                     <col style={{ width: "90px" }} />
-                    <col style={{ width: "110px" }} />
-                    {stores.map((store) => <col key={store} style={{ width: "130px" }} />)}
+                    <col className="br-col-secondary" style={{ width: "110px" }} />
+                    {stores.map((store) => <col key={store} style={{ width: "120px" }} />)}
                   </colgroup>
                   <thead>
                     <tr>
