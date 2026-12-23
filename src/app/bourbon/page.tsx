@@ -215,23 +215,36 @@ export default async function BourbonPage() {
             background: "#f0fdf4",
             border: "1px solid #bbf7d0",
             borderRadius: "12px",
-            padding: "0.875rem 1.25rem",
+            padding: "1rem 1.25rem",
             marginBottom: "1.5rem",
-            display: "flex",
-            alignItems: "baseline",
-            gap: "0.75rem",
-            flexWrap: "wrap",
           }}>
-            <span style={{ color: "#166534", fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.1em", whiteSpace: "nowrap" }}>
-              🥃 In Stock
-            </span>
-            {finds.map((f, i) => (
-              <span key={f.name} style={{ fontSize: "0.875rem", color: "#111827" }}>
-                {i > 0 && <span style={{ color: "#bbf7d0", marginRight: "0.75rem" }}>·</span>}
-                <span style={{ fontWeight: 600 }}>{f.name}</span>
-                <span style={{ color: "#6b7280", marginLeft: "0.35rem" }}>@ {f.inStockAt.join(", ")}</span>
-              </span>
-            ))}
+            <div style={{ color: "#166534", fontWeight: 700, fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.12em", marginBottom: "0.75rem" }}>
+              🥃 In Stock Today
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+              {finds.map((f) => (
+                <div key={f.name} style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                  <span style={{ fontWeight: 600, color: "#111827", fontSize: "0.9rem" }}>{f.name}</span>
+                  <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+                    {f.inStockAt.map((store) => (
+                      <span key={store} style={{
+                        background: "#dcfce7",
+                        color: "#166534",
+                        fontSize: "0.72rem",
+                        fontWeight: 600,
+                        padding: "0.15rem 0.5rem",
+                        borderRadius: "9999px",
+                      }}>
+                        {store}
+                      </span>
+                    ))}
+                  </div>
+                  {f.retail && (
+                    <span style={{ color: "#9ca3af", fontSize: "0.75rem", marginLeft: "auto" }}>retail ${f.retail}</span>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
