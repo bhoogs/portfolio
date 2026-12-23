@@ -431,6 +431,110 @@ export default async function BourbonPage() {
           );
         })()}
 
+        {/* Annual Release Calendar */}
+        {(() => {
+          const now = new Date();
+          const month = now.getMonth() + 1; // 1-12
+          const releases = [
+            {
+              name: "Buffalo Trace Antique Collection",
+              bottles: "George T. Stagg, William Larue Weller, Eagle Rare 17, Sazerac 18, Thomas H. Handy",
+              window: "October–November",
+              windowMonths: [10, 11],
+              note: "Annual fall release. Stores typically receive allocation in Oct–Nov. Sign up with your store by September.",
+            },
+            {
+              name: "Pappy Van Winkle / Van Winkle",
+              bottles: "Pappy 15/20/23, Old Rip 10, Lot B 12, Family Reserve Rye 13",
+              window: "October–November",
+              windowMonths: [10, 11],
+              note: "Drops alongside BTAC. Most MN stores run a lottery — register with Haskell's and Surdyk's by September.",
+            },
+            {
+              name: "Old Forester Birthday Bourbon",
+              bottles: "Single vintage, single day's production",
+              window: "September 2",
+              windowMonths: [9],
+              note: "Released every year on September 2 (George Garvin Brown's birthday). Check stores in late August.",
+            },
+            {
+              name: "Four Roses Limited Edition Small Batch",
+              bottles: "Annual blend of multiple recipes and vintages",
+              window: "October",
+              windowMonths: [10],
+              note: "Annual fall release, typically October. Proof and blend vary by year.",
+            },
+            {
+              name: "Old Fitzgerald Bottled-in-Bond",
+              bottles: "Age statement varies (8–17 year)",
+              window: "Spring & Fall",
+              windowMonths: [3, 4, 9, 10],
+              note: "Heaven Hill releases twice a year in collectible decanters. Spring drop is typically March–April.",
+            },
+          ];
+
+          // Sort: upcoming first (within next 4 months), then rest by month
+          const upcoming = releases.filter(r =>
+            r.windowMonths.some(m => {
+              const diff = (m - month + 12) % 12;
+              return diff <= 4;
+            })
+          );
+          const later = releases.filter(r => !upcoming.includes(r));
+
+          return (
+            <div style={{ ...card, marginBottom: "1.5rem" }}>
+              <div style={label}>Annual Release Calendar</div>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+                {[...upcoming, ...later].map((rel) => {
+                  const isUpcoming = upcoming.includes(rel);
+                  return (
+                    <div key={rel.name} style={{
+                      padding: "0.75rem 1rem",
+                      background: isUpcoming ? "#eff6ff" : "#f9fafb",
+                      border: `1px solid ${isUpcoming ? "#bfdbfe" : "#e5e7eb"}`,
+                      borderRadius: "10px",
+                      display: "grid",
+                      gridTemplateColumns: "1fr auto",
+                      gap: "0.5rem",
+                      alignItems: "start",
+                    }}>
+                      <div>
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.2rem" }}>
+                          <span style={{ fontWeight: 600, color: "#111827", fontSize: "0.9rem" }}>{rel.name}</span>
+                          {isUpcoming && (
+                            <span style={{
+                              background: "#dbeafe",
+                              color: "#1d4ed8",
+                              fontSize: "0.6rem",
+                              fontWeight: 700,
+                              padding: "0.1rem 0.4rem",
+                              borderRadius: "9999px",
+                              textTransform: "uppercase" as const,
+                              letterSpacing: "0.08em",
+                            }}>coming up</span>
+                          )}
+                        </div>
+                        <div style={{ color: "#6b7280", fontSize: "0.78rem", marginBottom: "0.25rem" }}>{rel.bottles}</div>
+                        <div style={{ color: "#9ca3af", fontSize: "0.72rem" }}>{rel.note}</div>
+                      </div>
+                      <div style={{
+                        color: isUpcoming ? "#1d4ed8" : "#9ca3af",
+                        fontSize: "0.78rem",
+                        fontWeight: 600,
+                        whiteSpace: "nowrap",
+                        textAlign: "right",
+                      }}>
+                        {rel.window}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
+
         {/* Results grid per category */}
         {data && stores.length > 0 && CATEGORIES.map((cat) => {
           const catBottles = cat.bottles.filter((b) => data[b]);
