@@ -258,9 +258,7 @@ export default async function BourbonPage() {
         transition: background 0.1s;
         user-select: none;
       }
-      .br-tip:hover .br-icon {
-        background: #6b7280;
-      }
+      .br-tip:hover .br-icon { background: #6b7280; }
       .br-tip::after {
         content: attr(data-tip);
         position: absolute;
@@ -284,8 +282,25 @@ export default async function BourbonPage() {
         box-shadow: 0 6px 20px rgba(0,0,0,0.35);
       }
       .br-tip:hover::after { opacity: 1; }
+
+      /* Sticky first column in tables */
+      .br-sticky {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: white;
+      }
+      .br-sticky-alt { background: #f9fafb; }
+
+      @media (max-width: 640px) {
+        .br-page { padding: 1rem !important; }
+        .br-stat-grid { grid-template-columns: 1fr !important; }
+        .br-card { padding: 1rem !important; border-radius: 12px !important; }
+        .br-tip::after { display: none; }
+        .br-icon { display: none; }
+      }
     `}</style>
-    <div style={{
+    <div className="br-page" style={{
       minHeight: "100vh",
       background: "#f3f4f6",
       padding: "2.5rem",
@@ -305,7 +320,7 @@ export default async function BourbonPage() {
         </div>
 
         {/* Stat cards */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1rem", marginBottom: "2rem" }}>
+        <div className="br-stat-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1rem", marginBottom: "2rem" }}>
           <div style={card}>
             <div style={label}>Bottles Tracked</div>
             <div style={{ fontSize: "2.5rem", fontWeight: 200, color: "#111827" }}>{bottles.length}</div>
@@ -380,7 +395,7 @@ export default async function BourbonPage() {
         {(() => {
           const events = lotteryData?.active.filter(e => e.date || e.datetime) ?? [];
           return (
-            <div style={{ ...card, marginBottom: "1.5rem" }}>
+            <div className="br-card" style={{ ...card, marginBottom: "1.5rem" }}>
               <div style={label}>Raffles &amp; Events</div>
               {events.length > 0 ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
@@ -437,10 +452,10 @@ export default async function BourbonPage() {
           if (catBottles.length === 0) return null;
 
           return (
-            <div key={cat.label} style={{ ...card, marginBottom: "1.5rem" }}>
+            <div key={cat.label} className="br-card" style={{ ...card, marginBottom: "1.5rem" }}>
               <div style={label}>{cat.label}</div>
               <div style={{ overflowX: "auto", overflowY: "visible" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem", tableLayout: "fixed" }}>
+                <table style={{ width: "100%", minWidth: "520px", borderCollapse: "collapse", fontSize: "0.875rem", tableLayout: "fixed" }}>
                   <colgroup>
                     <col style={{ width: "auto" }} />
                     <col style={{ width: "90px" }} />
@@ -449,7 +464,7 @@ export default async function BourbonPage() {
                   </colgroup>
                   <thead>
                     <tr>
-                      <th style={{ textAlign: "left", padding: "0.5rem 0.75rem 0.5rem 0", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem" }}>
+                      <th className="br-sticky" style={{ textAlign: "left", padding: "0.5rem 0.75rem 0.5rem 0", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem" }}>
                         Bottle
                       </th>
                       <th style={{ textAlign: "right", padding: "0.5rem 1rem 0.5rem 0", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem" }}>
@@ -471,7 +486,7 @@ export default async function BourbonPage() {
                       const rowBg = i % 2 === 0 ? "transparent" : "#f9fafb";
                       return (
                         <tr key={bottleName} style={{ background: rowBg }}>
-                          <td style={{ padding: "0.6rem 0.75rem 0.6rem 0", color: "#111827", fontWeight: 500 }}>
+                          <td className={`br-sticky${i % 2 !== 0 ? " br-sticky-alt" : ""}`} style={{ padding: "0.6rem 0.75rem 0.6rem 0", color: "#111827", fontWeight: 500 }}>
                             {BOTTLE_INFO[bottleName] ? (
                               <span className="br-tip" data-tip={BOTTLE_INFO[bottleName]}>
                                 {bottleName}
