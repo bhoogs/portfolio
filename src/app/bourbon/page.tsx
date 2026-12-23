@@ -74,6 +74,39 @@ async function getLotteryResults(): Promise<LotteryResults | null> {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
+const BOTTLE_INFO: Record<string, string> = {
+  "Blanton's Single Barrel": "Buffalo Trace · 93 proof\nSingle barrel, numbered & dated\nFirst commercially released single barrel bourbon (1984)",
+  "Blanton's Straight from the Barrel": "Buffalo Trace · ~130 proof (cask strength)\nUncut & unfiltered · Originally Japanese market\nAmong the most allocated BT expressions",
+  "Eagle Rare 10": "Buffalo Trace · 90 proof · 10 year\nSingle barrel · Consistently top-rated\nAmong the most accessible allocated bourbons",
+  "Rock Hill Farms": "Buffalo Trace · 100 proof\nSingle barrel · Age International label\nSame distillery as Blanton's & Eagle Rare",
+  "E.H. Taylor Small Batch": "Buffalo Trace · 100 proof · Bottled-in-bond\nNamed for bourbon regulation pioneer E.H. Taylor Jr.\nBlend of select barrels from Warehouse C",
+  "E.H. Taylor Single Barrel": "Buffalo Trace · 100 proof · Bottled-in-bond\nSingle barrel · Each barrel hand-selected",
+  "E.H. Taylor Straight Rye": "Buffalo Trace · 100 proof · Bottled-in-bond\nRye whiskey in the Taylor lineup\nRare among Buffalo Trace allocated releases",
+  "George T. Stagg": "Buffalo Trace · ~130+ proof (cask strength)\nAnnual fall BTAC release\nFrequently rated #1 whiskey in the world",
+  "William Larue Weller": "Buffalo Trace · ~125+ proof (cask strength)\nAnnual fall BTAC release · Wheated bourbon\nThe inspiration behind Pappy Van Winkle",
+  "Eagle Rare 17 Year": "Buffalo Trace · 90 proof · 17 year\nAnnual fall BTAC release · Single barrel\nOne of the most age-stated allocated releases",
+  "Sazerac 18 Year Rye": "Buffalo Trace · 90 proof · 18 year rye\nAnnual fall BTAC release\nOne of the oldest commercially available ryes",
+  "Thomas H. Handy Sazerac Rye": "Buffalo Trace · ~130+ proof (cask strength)\nAnnual fall BTAC release · Straight rye\nUnfiltered; named for a historic New Orleans saloon owner",
+  "Old Rip Van Winkle 10 Year": "Buffalo Trace · 107 proof · 10 year\nWheated bourbon · Entry to the Van Winkle family\nBottled-in-bond style",
+  "Van Winkle Special Reserve 12 Year": "Buffalo Trace · 90.4 proof · 12 year\nWheated bourbon · Known as 'Lot B'\nSofter and more approachable than older expressions",
+  "Van Winkle Family Reserve Rye 13 Year": "Buffalo Trace · 95.6 proof · 13 year rye\nOnly rye in the Van Winkle lineup\nAmong the rarest annual releases",
+  "Pappy Van Winkle 15 Year": "Buffalo Trace · 107 proof · 15 year\nWheated bourbon · Most accessible Pappy age\nProduced in extremely limited quantities",
+  "Pappy Van Winkle 20 Year": "Buffalo Trace · 90.4 proof · 20 year\nWheated bourbon · Extended aging complexity\nOne of the most sought-after bourbons in the world",
+  "Pappy Van Winkle 23 Year": "Buffalo Trace · 95.6 proof · 23 year\nWheated bourbon · Rarest Pappy expression\nAmong the most coveted whiskeys globally",
+  "Weller Special Reserve": "Buffalo Trace · 90 proof\nWheated bourbon (same mash bill as Pappy)\nEntry point to the Weller lineup",
+  "Weller Antique 107": "Buffalo Trace · 107 proof\nWheated bourbon · Higher-proof expression\nSame mash bill as Pappy, bolder character",
+  "Weller 12 Year": "Buffalo Trace · 90 proof · 12 year\nWheated bourbon · Most sought in the core line\nAge-stated; hardest to find of standard Weller",
+  "Weller Full Proof": "Buffalo Trace · 114 proof\nWheated bourbon · Released at barrel entry proof\nIntroduced 2019; Weller at its most robust",
+  "Weller C.Y.P.B.": "Buffalo Trace · 95 proof\nWheated bourbon · 'Craft Your Perfect Bourbon'\nAnnual limited release, fan-blended recipe",
+  "Michter's 10 Year Bourbon": "Michter's Distillery, Louisville · 94.4 proof · 10 year\nSmall batch · Released when ready, not on schedule\nOne of the most anticipated annual releases",
+  "Old Forester Birthday Bourbon": "Brown-Forman, Louisville · Proof varies by year\nVintage-dated · Single day's production\nReleased annually on Sept 2 (founder's birthday)",
+  "Four Roses Limited Edition Small Batch": "Four Roses, Lawrenceburg KY · Proof varies\nBlend of multiple recipes and vintages\nConsistently rated among the year's best releases",
+  "Old Fitzgerald Bottled-in-Bond": "Heaven Hill, Louisville · 100 proof · Bottled-in-bond\nWheated bourbon · Age statement varies (8–17 yr)\nReleased spring & fall in collectible decanters",
+  "Russell's Reserve 13 Year": "Wild Turkey, Lawrenceburg KY · 114.8 proof\n13 year · Single barrel · Cask strength\nHand-selected by master distiller Eddie Russell",
+  "Stagg": "Buffalo Trace · ~130 proof (cask strength)\nNo age statement · Formerly 'Stagg Jr.'\nYounger sibling of BTAC George T. Stagg",
+  "Still Austin Tanager Cigar Blend": "Still Austin Whiskey Co., Austin TX\nRye-forward mash bill · Proof varies\nCollaboration with premium cigar brand; rare and limited",
+};
+
 const CATEGORIES: { label: string; bottles: string[] }[] = [
   {
     label: "Buffalo Trace Allocated",
@@ -199,6 +232,35 @@ export default async function BourbonPage() {
   };
 
   return (
+    <>
+    <style>{`
+      .br-tip {
+        position: relative;
+        cursor: default;
+        border-bottom: 1px dashed #9ca3af;
+      }
+      .br-tip::after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 0;
+        background: #1f2937;
+        color: #f3f4f6;
+        padding: 0.5rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.72rem;
+        font-weight: 400;
+        white-space: pre-line;
+        width: 230px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        z-index: 100;
+        line-height: 1.5;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      }
+      .br-tip:hover::after { opacity: 1; }
+    `}</style>
     <div style={{
       minHeight: "100vh",
       background: "#f3f4f6",
@@ -386,7 +448,11 @@ export default async function BourbonPage() {
                       return (
                         <tr key={bottleName} style={{ background: rowBg }}>
                           <td style={{ padding: "0.6rem 0.75rem 0.6rem 0", color: "#111827", fontWeight: 500 }}>
-                            {bottleName}
+                            {BOTTLE_INFO[bottleName] ? (
+                              <span className="br-tip" data-tip={BOTTLE_INFO[bottleName]}>
+                                {bottleName}
+                              </span>
+                            ) : bottleName}
                           </td>
                           <td style={{ padding: "0.6rem 1rem 0.6rem 0", textAlign: "right", color: "#6b7280" }}>
                             {entry.retail ? `$${entry.retail}` : "—"}
@@ -446,5 +512,6 @@ export default async function BourbonPage() {
         </p>
       </div>
     </div>
+    </>
   );
 }
