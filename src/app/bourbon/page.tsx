@@ -298,6 +298,8 @@ export default async function BourbonPage() {
         .br-card { padding: 1rem !important; border-radius: 12px !important; }
         .br-tip::after { display: none; }
         .br-icon { display: none; }
+        .br-col-secondary { display: none; }
+        .br-sticky { max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       }
     `}</style>
     <div className="br-page" style={{
@@ -470,7 +472,7 @@ export default async function BourbonPage() {
                       <th style={{ textAlign: "right", padding: "0.5rem 1rem 0.5rem 0", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem" }}>
                         Retail
                       </th>
-                      <th style={{ textAlign: "right", padding: "0.5rem 1rem 0.5rem 0", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem" }}>
+                      <th className="br-col-secondary" style={{ textAlign: "right", padding: "0.5rem 1rem 0.5rem 0", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem" }}>
                         Secondary
                       </th>
                       {stores.map((store) => (
@@ -497,7 +499,7 @@ export default async function BourbonPage() {
                           <td style={{ padding: "0.6rem 1rem 0.6rem 0", textAlign: "right", color: "#6b7280" }}>
                             {entry.retail ? `$${entry.retail}` : "—"}
                           </td>
-                          <td style={{ padding: "0.6rem 1rem 0.6rem 0", textAlign: "right", color: "#6b7280" }}>
+                          <td className="br-col-secondary" style={{ padding: "0.6rem 1rem 0.6rem 0", textAlign: "right", color: "#6b7280" }}>
                             {entry.secondary ? `~$${entry.secondary}` : "—"}
                           </td>
                           {stores.map((store) => {
