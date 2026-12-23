@@ -236,28 +236,33 @@ export default async function BourbonPage() {
     <style>{`
       .br-tip {
         position: relative;
-        cursor: default;
-        border-bottom: 1px dashed #9ca3af;
+        cursor: help;
+        text-decoration: underline;
+        text-decoration-style: dotted;
+        text-decoration-color: #9ca3af;
+        text-underline-offset: 3px;
       }
       .br-tip::after {
         content: attr(data-tip);
         position: absolute;
-        bottom: calc(100% + 8px);
-        left: 0;
-        background: #1f2937;
-        color: #f3f4f6;
-        padding: 0.5rem 0.75rem;
-        border-radius: 8px;
-        font-size: 0.72rem;
+        left: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-50%);
+        background: #111827;
+        color: #e5e7eb;
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        font-size: 0.78rem;
         font-weight: 400;
         white-space: pre-line;
-        width: 230px;
+        width: 250px;
         pointer-events: none;
         opacity: 0;
         transition: opacity 0.15s ease;
         z-index: 100;
-        line-height: 1.5;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        line-height: 1.65;
+        letter-spacing: 0.01em;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.35);
       }
       .br-tip:hover::after { opacity: 1; }
     `}</style>
