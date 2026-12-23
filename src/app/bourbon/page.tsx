@@ -23,14 +23,27 @@ interface BourbonResults {
   [bottle: string]: BottleEntry | ResultsMeta | undefined;
 }
 
+interface LotteryItem {
+  store: string;
+  name: string;
+  url: string;
+  type: string;
+  note: string;
+}
+
+interface LotteryResults {
+  checked_at: string;
+  active: LotteryItem[];
+}
+
 // ─── Data ────────────────────────────────────────────────────────────────────
 
-async function getBourbonResults(): Promise<BourbonResults | null> {
+async function fetchGithubJson(filename: string): Promise<unknown | null> {
   const token = process.env.GITHUB_TOKEN;
   if (!token) return null;
   try {
     const res = await fetch(
-      "https://api.github.com/repos/bhoogs/Morning-News-Digest/contents/bourbon-results.json",
+      `https://api.github.com/repos/bhoogs/Morning-News-Digest/contents/${filename}`,
       {
         headers: {
           Authorization: `token ${token}`,
@@ -46,6 +59,14 @@ async function getBourbonResults(): Promise<BourbonResults | null> {
   } catch {
     return null;
   }
+}
+
+async function getBourbonResults(): Promise<BourbonResults | null> {
+  return fetchGithubJson("bourbon-results.json") as Promise<BourbonResults | null>;
+}
+
+async function getLotteryResults(): Promise<LotteryResults | null> {
+  return fetchGithubJson("bourbon-lottery-results.json") as Promise<LotteryResults | null>;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -124,7 +145,7 @@ function fmt(iso: string) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default async function BourbonPage() {
-  const data = await getBourbonResults();
+  const [data, lotteryData] = await Promise.all([getBourbonResults(), getLotteryResults()]);
   const meta = data?._meta as ResultsMeta | undefined;
   const stores: string[] = meta?.stores ?? [];
 
@@ -254,6 +275,59 @@ export default async function BourbonPage() {
             <p style={{ color: "#9ca3af" }}>No results yet. The Pi checker hasn&apos;t run or hasn&apos;t pushed results to GitHub.</p>
           </div>
         )}
+
+        {/* Lotteries & Limited Releases */}
+        <div style={{ ...card, marginBottom: "1.5rem" }}>
+          <div style={label}>Lotteries &amp; Limited Releases</div>
+          {lotteryData && lotteryData.active.length > 0 ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+              {lotteryData.active.map((item, i) => (
+                <div key={i} style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: "1rem",
+                  padding: "0.75rem",
+                  background: "#fefce8",
+                  border: "1px solid #fde68a",
+                  borderRadius: "10px",
+                }}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.2rem" }}>
+                      <span style={{ fontWeight: 600, color: "#111827", fontSize: "0.9rem" }}>
+                        <a href={item.url} target="_blank" rel="noopener noreferrer" style={{ color: "#111827", textDecoration: "none" }}>
+                          {item.name}
+                        </a>
+                      </span>
+                      <span style={{
+                        background: "#fef3c7",
+                        color: "#92400e",
+                        fontSize: "0.65rem",
+                        fontWeight: 700,
+                        padding: "0.1rem 0.4rem",
+                        borderRadius: "9999px",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.08em",
+                      }}>
+                        {item.type}
+                      </span>
+                    </div>
+                    <div style={{ color: "#78716c", fontSize: "0.75rem" }}>{item.store}</div>
+                    {item.note && (
+                      <div style={{ color: "#a78bfa", fontSize: "0.72rem", marginTop: "0.15rem" }}>{item.note}</div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div style={{ color: "#9ca3af", fontSize: "0.85rem" }}>
+              No active lotteries or allocation announcements spotted right now.
+              <div style={{ marginTop: "0.5rem", fontSize: "0.75rem", color: "#d1d5db" }}>
+                Monitoring Haskell&apos;s homepage and Surdyk&apos;s allocated releases page daily.
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Results grid per category */}
         {data && stores.length > 0 && CATEGORIES.map((cat) => {
