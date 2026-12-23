@@ -439,7 +439,7 @@ export default async function BourbonPage() {
           return (
             <div key={cat.label} style={{ ...card, marginBottom: "1.5rem" }}>
               <div style={label}>{cat.label}</div>
-              <div style={{ overflowX: "auto" }}>
+              <div style={{ overflowX: "auto", overflowY: "visible" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem", tableLayout: "fixed" }}>
                   <colgroup>
                     <col style={{ width: "auto" }} />
