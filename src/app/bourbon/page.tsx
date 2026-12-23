@@ -26,9 +26,11 @@ interface BourbonResults {
 interface LotteryItem {
   store: string;
   name: string;
-  url: string;
+  url?: string;
   type: string;
-  note: string;
+  note?: string;
+  date?: string;
+  datetime?: string;
 }
 
 interface LotteryResults {
@@ -276,58 +278,60 @@ export default async function BourbonPage() {
           </div>
         )}
 
-        {/* Lotteries & Limited Releases */}
-        <div style={{ ...card, marginBottom: "1.5rem" }}>
-          <div style={label}>Lotteries &amp; Limited Releases</div>
-          {lotteryData && lotteryData.active.length > 0 ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-              {lotteryData.active.map((item, i) => (
-                <div key={i} style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: "1rem",
-                  padding: "0.75rem",
-                  background: "#fefce8",
-                  border: "1px solid #fde68a",
-                  borderRadius: "10px",
-                }}>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.2rem" }}>
-                      <span style={{ fontWeight: 600, color: "#111827", fontSize: "0.9rem" }}>
-                        <a href={item.url} target="_blank" rel="noopener noreferrer" style={{ color: "#111827", textDecoration: "none" }}>
-                          {item.name}
+        {/* Raffles & Events */}
+        {(() => {
+          const events = lotteryData?.active.filter(e => e.date || e.datetime) ?? [];
+          return (
+            <div style={{ ...card, marginBottom: "1.5rem" }}>
+              <div style={label}>Raffles &amp; Events</div>
+              {events.length > 0 ? (
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                  {events.map((item, i) => (
+                    <div key={i} style={{
+                      padding: "0.875rem 1rem",
+                      background: "#fefce8",
+                      border: "1px solid #fde68a",
+                      borderRadius: "10px",
+                    }}>
+                      <div style={{ display: "flex", alignItems: "baseline", gap: "0.75rem", marginBottom: "0.25rem" }}>
+                        <span style={{ fontWeight: 700, color: "#111827", fontSize: "0.9rem" }}>{item.store}</span>
+                        {(item.date || item.datetime) && (
+                          <span style={{ color: "#92400e", fontSize: "0.78rem", fontWeight: 600 }}>
+                            {item.date || item.datetime}
+                          </span>
+                        )}
+                        <span style={{
+                          background: "#fef3c7",
+                          color: "#92400e",
+                          fontSize: "0.63rem",
+                          fontWeight: 700,
+                          padding: "0.1rem 0.4rem",
+                          borderRadius: "9999px",
+                          textTransform: "uppercase" as const,
+                          letterSpacing: "0.08em",
+                        }}>{item.type}</span>
+                      </div>
+                      <div style={{ color: "#57534e", fontSize: "0.82rem" }}>{item.note}</div>
+                      {item.url && (
+                        <a href={item.url} target="_blank" rel="noopener noreferrer"
+                          style={{ color: "#b45309", fontSize: "0.72rem", textDecoration: "none", marginTop: "0.25rem", display: "inline-block" }}>
+                          More info →
                         </a>
-                      </span>
-                      <span style={{
-                        background: "#fef3c7",
-                        color: "#92400e",
-                        fontSize: "0.65rem",
-                        fontWeight: 700,
-                        padding: "0.1rem 0.4rem",
-                        borderRadius: "9999px",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.08em",
-                      }}>
-                        {item.type}
-                      </span>
+                      )}
                     </div>
-                    <div style={{ color: "#78716c", fontSize: "0.75rem" }}>{item.store}</div>
-                    {item.note && (
-                      <div style={{ color: "#a78bfa", fontSize: "0.72rem", marginTop: "0.15rem" }}>{item.note}</div>
-                    )}
+                  ))}
+                </div>
+              ) : (
+                <div style={{ color: "#9ca3af", fontSize: "0.82rem" }}>
+                  No upcoming events right now.
+                  <div style={{ marginTop: "0.35rem", fontSize: "0.72rem", color: "#d1d5db" }}>
+                    Monitoring r/mncraftbeer for raffle and lottery announcements.
                   </div>
                 </div>
-              ))}
+              )}
             </div>
-          ) : (
-            <div style={{ color: "#9ca3af", fontSize: "0.85rem" }}>
-              No active lotteries or allocation announcements spotted right now.
-              <div style={{ marginTop: "0.5rem", fontSize: "0.75rem", color: "#d1d5db" }}>
-                Monitoring Haskell&apos;s homepage and Surdyk&apos;s allocated releases page daily.
-              </div>
-            </div>
-          )}
-        </div>
+          );
+        })()}
 
         {/* Results grid per category */}
         {data && stores.length > 0 && CATEGORIES.map((cat) => {
