@@ -210,35 +210,28 @@ export default async function BourbonPage() {
         )}
 
         {/* Today's Finds */}
-        {data && (
+        {data && finds.length > 0 && (
           <div style={{
-            ...card,
+            background: "#f0fdf4",
+            border: "1px solid #bbf7d0",
+            borderRadius: "12px",
+            padding: "0.875rem 1.25rem",
             marginBottom: "1.5rem",
-            background: finds.length > 0 ? "#f0fdf4" : "white",
-            borderColor: finds.length > 0 ? "#bbf7d0" : "#e5e7eb",
+            display: "flex",
+            alignItems: "baseline",
+            gap: "0.75rem",
+            flexWrap: "wrap",
           }}>
-            <div style={{ ...label, color: finds.length > 0 ? "#166534" : "#6b7280" }}>
-              {finds.length > 0 ? "🥃 Today's Finds" : "Today's Finds"}
-            </div>
-            {finds.length === 0 ? (
-              <p style={{ color: "#9ca3af", fontSize: "0.875rem", margin: 0 }}>
-                Nothing on the watchlist in stock today. Check back tomorrow.
-              </p>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                {finds.map((f) => (
-                  <div key={f.name} style={{ display: "flex", alignItems: "baseline", gap: "0.75rem", flexWrap: "wrap" }}>
-                    <span style={{ fontWeight: 600, color: "#111827", fontSize: "0.925rem" }}>{f.name}</span>
-                    <span style={{ color: "#6b7280", fontSize: "0.8rem" }}>
-                      {f.inStockAt.join(", ")}
-                    </span>
-                    {f.retail && (
-                      <span style={{ color: "#9ca3af", fontSize: "0.75rem" }}>retail ${f.retail}</span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+            <span style={{ color: "#166534", fontWeight: 700, fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.1em", whiteSpace: "nowrap" }}>
+              🥃 In Stock
+            </span>
+            {finds.map((f, i) => (
+              <span key={f.name} style={{ fontSize: "0.875rem", color: "#111827" }}>
+                {i > 0 && <span style={{ color: "#bbf7d0", marginRight: "0.75rem" }}>·</span>}
+                <span style={{ fontWeight: 600 }}>{f.name}</span>
+                <span style={{ color: "#6b7280", marginLeft: "0.35rem" }}>@ {f.inStockAt.join(", ")}</span>
+              </span>
+            ))}
           </div>
         )}
 
