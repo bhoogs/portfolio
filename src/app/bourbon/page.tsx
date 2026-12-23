@@ -299,6 +299,8 @@ export default async function BourbonPage() {
         .br-tip::after { display: none; }
         .br-icon { display: none; }
         .br-col-secondary { display: none; }
+        .br-table { table-layout: auto !important; }
+        .br-table th, .br-table td { white-space: nowrap; }
       }
     `}</style>
     <div className="br-page" style={{
@@ -456,7 +458,7 @@ export default async function BourbonPage() {
             <div key={cat.label} className="br-card" style={{ ...card, marginBottom: "1.5rem" }}>
               <div style={label}>{cat.label}</div>
               <div style={{ overflowX: "auto", overflowY: "visible" }}>
-                <table style={{ width: "100%", minWidth: "520px", borderCollapse: "collapse", fontSize: "0.875rem", tableLayout: "fixed" }}>
+                <table className="br-table" style={{ width: "100%", minWidth: "520px", borderCollapse: "collapse", fontSize: "0.875rem", tableLayout: "fixed" }}>
                   <colgroup>
                     <col style={{ width: "180px" }} />
                     <col style={{ width: "90px" }} />
