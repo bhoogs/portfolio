@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 interface StoreResult {
   in_stock: boolean;
   checked_at: string;
+  last_in_stock?: string;
 }
 
 interface BottleEntry {
@@ -141,6 +142,17 @@ function fmt(iso: string) {
     });
   } catch {
     return iso;
+  }
+}
+
+function lastSeenLabel(iso: string): string {
+  try {
+    const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+    if (days === 0) return "last seen today";
+    if (days === 1) return "last seen yesterday";
+    return `last seen ${days}d ago`;
+  } catch {
+    return "";
   }
 }
 
@@ -406,7 +418,14 @@ export default async function BourbonPage() {
                                     In Stock
                                   </span>
                                 ) : (
-                                  <span style={{ color: "#d1d5db", fontSize: "0.8rem" }}>✗</span>
+                                  <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.1rem" }}>
+                                    <span style={{ color: "#d1d5db", fontSize: "0.8rem" }}>✗</span>
+                                    {result.last_in_stock && (
+                                      <span style={{ color: "#d1d5db", fontSize: "0.6rem", whiteSpace: "nowrap" }}>
+                                        {lastSeenLabel(result.last_in_stock)}
+                                      </span>
+                                    )}
+                                  </span>
                                 )}
                               </td>
                             );
