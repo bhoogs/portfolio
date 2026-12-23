@@ -299,7 +299,6 @@ export default async function BourbonPage() {
         .br-tip::after { display: none; }
         .br-icon { display: none; }
         .br-col-secondary { display: none; }
-        .br-sticky { max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       }
     `}</style>
     <div className="br-page" style={{
