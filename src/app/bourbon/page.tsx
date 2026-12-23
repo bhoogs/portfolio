@@ -236,11 +236,30 @@ export default async function BourbonPage() {
     <style>{`
       .br-tip {
         position: relative;
-        cursor: help;
-        text-decoration: underline;
-        text-decoration-style: dotted;
-        text-decoration-color: #9ca3af;
-        text-underline-offset: 3px;
+        cursor: default;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .br-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 14px;
+        height: 14px;
+        background: #d1d5db;
+        color: white;
+        border-radius: 50%;
+        font-size: 9px;
+        font-weight: 700;
+        font-style: normal;
+        line-height: 1;
+        flex-shrink: 0;
+        transition: background 0.1s;
+        user-select: none;
+      }
+      .br-tip:hover .br-icon {
+        background: #6b7280;
       }
       .br-tip::after {
         content: attr(data-tip);
@@ -456,6 +475,7 @@ export default async function BourbonPage() {
                             {BOTTLE_INFO[bottleName] ? (
                               <span className="br-tip" data-tip={BOTTLE_INFO[bottleName]}>
                                 {bottleName}
+                                <span className="br-icon">i</span>
                               </span>
                             ) : bottleName}
                           </td>
