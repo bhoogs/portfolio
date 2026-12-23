@@ -132,9 +132,19 @@ export default async function BourbonPage() {
     ? Object.entries(data).filter(([k]) => k !== "_meta") as [string, BottleEntry][]
     : [];
 
-  const inStockCount = bottles.reduce((acc, [, v]) => {
-    return acc + Object.values(v.stores).filter((s) => s.in_stock).length;
-  }, 0);
+  // Collect per-bottle finds: { name, stores: string[] }
+  const finds = bottles
+    .map(([name, entry]) => ({
+      name,
+      retail: entry.retail,
+      secondary: entry.secondary,
+      inStockAt: Object.entries(entry.stores)
+        .filter(([, s]) => s.in_stock)
+        .map(([store]) => store),
+    }))
+    .filter((f) => f.inStockAt.length > 0);
+
+  const inStockCount = finds.length;
 
   const card: React.CSSProperties = {
     background: "white",
@@ -184,8 +194,11 @@ export default async function BourbonPage() {
             <div style={{ fontSize: "2.5rem", fontWeight: 200, color: "#111827" }}>{stores.length}</div>
           </div>
           <div style={{ ...card, background: inStockCount > 0 ? "#f0fdf4" : "white", borderColor: inStockCount > 0 ? "#bbf7d0" : "#e5e7eb" }}>
-            <div style={{ ...label, color: inStockCount > 0 ? "#166534" : "#6b7280" }}>In Stock Today</div>
+            <div style={{ ...label, color: inStockCount > 0 ? "#166534" : "#6b7280" }}>Bottles Found</div>
             <div style={{ fontSize: "2.5rem", fontWeight: 200, color: inStockCount > 0 ? "#166534" : "#111827" }}>{inStockCount}</div>
+            <div style={{ color: inStockCount > 0 ? "#16a34a" : "#9ca3af", fontSize: "0.72rem", marginTop: "0.25rem" }}>
+              unique bottles in stock today
+            </div>
           </div>
         </div>
 
@@ -194,6 +207,39 @@ export default async function BourbonPage() {
           <p style={{ color: "#9ca3af", fontSize: "0.75rem", marginBottom: "1.5rem" }}>
             Last checked: {fmt(meta.last_updated)}
           </p>
+        )}
+
+        {/* Today's Finds */}
+        {data && (
+          <div style={{
+            ...card,
+            marginBottom: "1.5rem",
+            background: finds.length > 0 ? "#f0fdf4" : "white",
+            borderColor: finds.length > 0 ? "#bbf7d0" : "#e5e7eb",
+          }}>
+            <div style={{ ...label, color: finds.length > 0 ? "#166534" : "#6b7280" }}>
+              {finds.length > 0 ? "🥃 Today's Finds" : "Today's Finds"}
+            </div>
+            {finds.length === 0 ? (
+              <p style={{ color: "#9ca3af", fontSize: "0.875rem", margin: 0 }}>
+                Nothing on the watchlist in stock today. Check back tomorrow.
+              </p>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                {finds.map((f) => (
+                  <div key={f.name} style={{ display: "flex", alignItems: "baseline", gap: "0.75rem", flexWrap: "wrap" }}>
+                    <span style={{ fontWeight: 600, color: "#111827", fontSize: "0.925rem" }}>{f.name}</span>
+                    <span style={{ color: "#6b7280", fontSize: "0.8rem" }}>
+                      {f.inStockAt.join(", ")}
+                    </span>
+                    {f.retail && (
+                      <span style={{ color: "#9ca3af", fontSize: "0.75rem" }}>retail ${f.retail}</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
         {/* No data state */}
@@ -212,20 +258,26 @@ export default async function BourbonPage() {
             <div key={cat.label} style={{ ...card, marginBottom: "1.5rem" }}>
               <div style={label}>{cat.label}</div>
               <div style={{ overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.875rem", tableLayout: "fixed" }}>
+                  <colgroup>
+                    <col style={{ width: "auto" }} />
+                    <col style={{ width: "90px" }} />
+                    <col style={{ width: "110px" }} />
+                    {stores.map((store) => <col key={store} style={{ width: "130px" }} />)}
+                  </colgroup>
                   <thead>
                     <tr>
-                      <th style={{ textAlign: "left", padding: "0.5rem 0.75rem 0.5rem 0", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem", whiteSpace: "nowrap" }}>
+                      <th style={{ textAlign: "left", padding: "0.5rem 0.75rem 0.5rem 0", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem" }}>
                         Bottle
                       </th>
-                      <th style={{ textAlign: "right", padding: "0.5rem 1rem", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem", whiteSpace: "nowrap" }}>
+                      <th style={{ textAlign: "right", padding: "0.5rem 1rem 0.5rem 0", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem" }}>
                         Retail
                       </th>
-                      <th style={{ textAlign: "right", padding: "0.5rem 1rem", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem", whiteSpace: "nowrap" }}>
+                      <th style={{ textAlign: "right", padding: "0.5rem 1rem 0.5rem 0", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem" }}>
                         Secondary
                       </th>
                       {stores.map((store) => (
-                        <th key={store} style={{ textAlign: "center", padding: "0.5rem 0.75rem", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem", whiteSpace: "nowrap" }}>
+                        <th key={store} style={{ textAlign: "center", padding: "0.5rem 0.75rem", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {store}
                         </th>
                       ))}
@@ -237,13 +289,13 @@ export default async function BourbonPage() {
                       const rowBg = i % 2 === 0 ? "transparent" : "#f9fafb";
                       return (
                         <tr key={bottleName} style={{ background: rowBg }}>
-                          <td style={{ padding: "0.6rem 0.75rem 0.6rem 0", color: "#111827", fontWeight: 500, whiteSpace: "nowrap" }}>
+                          <td style={{ padding: "0.6rem 0.75rem 0.6rem 0", color: "#111827", fontWeight: 500 }}>
                             {bottleName}
                           </td>
-                          <td style={{ padding: "0.6rem 1rem", textAlign: "right", color: "#6b7280", whiteSpace: "nowrap" }}>
+                          <td style={{ padding: "0.6rem 1rem 0.6rem 0", textAlign: "right", color: "#6b7280" }}>
                             {entry.retail ? `$${entry.retail}` : "—"}
                           </td>
-                          <td style={{ padding: "0.6rem 1rem", textAlign: "right", color: "#6b7280", whiteSpace: "nowrap" }}>
+                          <td style={{ padding: "0.6rem 1rem 0.6rem 0", textAlign: "right", color: "#6b7280" }}>
                             {entry.secondary ? `~$${entry.secondary}` : "—"}
                           </td>
                           {stores.map((store) => {
