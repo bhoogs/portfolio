@@ -573,13 +573,20 @@ export default async function BourbonPage() {
                       padding: "0.75rem 0",
                       borderBottom: i < catBottles.length - 1 ? "1px solid #f3f4f6" : "none",
                     }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "0.4rem" }}>
-                        <span style={{ fontWeight: 600, color: anyInStock ? "#111827" : "#6b7280", fontSize: "0.875rem" }}>
-                          {bottleName}
-                        </span>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.3rem" }}>
+                        <div>
+                          <span style={{ fontWeight: 600, color: anyInStock ? "#111827" : "#6b7280", fontSize: "0.875rem" }}>
+                            {bottleName}
+                          </span>
+                          {BOTTLE_INFO[bottleName] && (
+                            <div style={{ color: "#9ca3af", fontSize: "0.72rem", marginTop: "0.1rem" }}>
+                              {BOTTLE_INFO[bottleName].split("\n")[0]}
+                            </div>
+                          )}
+                        </div>
                         {entry.retail && (
-                          <span style={{ color: "#9ca3af", fontSize: "0.75rem", flexShrink: 0, marginLeft: "0.75rem" }}>
-                            ${entry.retail}
+                          <span style={{ color: "#9ca3af", fontSize: "0.72rem", flexShrink: 0, marginLeft: "0.75rem", marginTop: "0.1rem" }}>
+                            ${entry.retail} retail
                           </span>
                         )}
                       </div>
