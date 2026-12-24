@@ -178,6 +178,14 @@ function fmt(iso: string) {
   }
 }
 
+function shortStore(name: string): string {
+  if (name.includes("Haskell")) return "Haskell's";
+  if (name.includes("Top Ten")) return "Top Ten";
+  if (name.includes("Ace")) return "Ace";
+  if (name.includes("France")) return "France 44";
+  return name;
+}
+
 function lastSeenLabel(iso: string): string {
   try {
     const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
@@ -292,15 +300,16 @@ export default async function BourbonPage() {
       }
       .br-sticky-alt { background: #f9fafb; }
 
+      .br-desktop-only { display: block; }
+      .br-mobile-only { display: none; }
       @media (max-width: 640px) {
         .br-page { padding: 1rem !important; }
         .br-stat-grid { grid-template-columns: 1fr !important; }
         .br-card { padding: 1rem !important; border-radius: 12px !important; }
         .br-tip::after { display: none; }
         .br-icon { display: none; }
-        .br-col-secondary { display: none; }
-        .br-table { table-layout: auto !important; }
-        .br-table th, .br-table td { white-space: nowrap; }
+        .br-desktop-only { display: none; }
+        .br-mobile-only { display: block; }
       }
     `}</style>
     <div className="br-page" style={{
@@ -441,7 +450,7 @@ export default async function BourbonPage() {
                 <div style={{ color: "#9ca3af", fontSize: "0.82rem" }}>
                   No upcoming events right now.
                   <div style={{ marginTop: "0.35rem", fontSize: "0.72rem", color: "#d1d5db" }}>
-                    Monitoring r/mncraftbeer for raffle and lottery announcements.
+                    Monitoring Haskell&apos;s and Surdyk&apos;s for raffle and lottery announcements.
                   </div>
                 </div>
               )}
@@ -451,18 +460,26 @@ export default async function BourbonPage() {
 
         {/* Results grid per category */}
         {data && stores.length > 0 && CATEGORIES.map((cat) => {
-          const catBottles = cat.bottles.filter((b) => data[b]);
+          const catBottles = cat.bottles
+            .filter((b) => data[b])
+            .sort((a, b) => {
+              const aIn = stores.some(s => (data[a] as BottleEntry).stores[s]?.in_stock);
+              const bIn = stores.some(s => (data[b] as BottleEntry).stores[s]?.in_stock);
+              return Number(bIn) - Number(aIn);
+            });
           if (catBottles.length === 0) return null;
 
           return (
             <div key={cat.label} className="br-card" style={{ ...card, marginBottom: "1.5rem" }}>
               <div style={label}>{cat.label}</div>
-              <div style={{ overflowX: "auto", overflowY: "visible" }}>
-                <table className="br-table" style={{ width: "100%", minWidth: "520px", borderCollapse: "collapse", fontSize: "0.875rem", tableLayout: "fixed" }}>
+
+              {/* Desktop table */}
+              <div className="br-desktop-only" style={{ overflowX: "auto", overflowY: "visible" }}>
+                <table style={{ width: "100%", minWidth: "520px", borderCollapse: "collapse", fontSize: "0.875rem", tableLayout: "fixed" }}>
                   <colgroup>
                     <col style={{ width: "180px" }} />
                     <col style={{ width: "90px" }} />
-                    <col className="br-col-secondary" style={{ width: "110px" }} />
+                    <col style={{ width: "110px" }} />
                     {stores.map((store) => <col key={store} style={{ width: "120px" }} />)}
                   </colgroup>
                   <thead>
@@ -473,7 +490,7 @@ export default async function BourbonPage() {
                       <th style={{ textAlign: "right", padding: "0.5rem 1rem 0.5rem 0", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem" }}>
                         Retail
                       </th>
-                      <th className="br-col-secondary" style={{ textAlign: "right", padding: "0.5rem 1rem 0.5rem 0", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem" }}>
+                      <th style={{ textAlign: "right", padding: "0.5rem 1rem 0.5rem 0", color: "#9ca3af", fontWeight: 600, fontSize: "0.75rem" }}>
                         Secondary
                       </th>
                       {stores.map((store) => (
@@ -500,7 +517,7 @@ export default async function BourbonPage() {
                           <td style={{ padding: "0.6rem 1rem 0.6rem 0", textAlign: "right", color: "#6b7280" }}>
                             {entry.retail ? `$${entry.retail}` : "—"}
                           </td>
-                          <td className="br-col-secondary" style={{ padding: "0.6rem 1rem 0.6rem 0", textAlign: "right", color: "#6b7280" }}>
+                          <td style={{ padding: "0.6rem 1rem 0.6rem 0", textAlign: "right", color: "#6b7280" }}>
                             {entry.secondary ? `~$${entry.secondary}` : "—"}
                           </td>
                           {stores.map((store) => {
@@ -544,6 +561,48 @@ export default async function BourbonPage() {
                     })}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Mobile cards */}
+              <div className="br-mobile-only">
+                {catBottles.map((bottleName, i) => {
+                  const entry = data[bottleName] as BottleEntry;
+                  const anyInStock = stores.some(s => entry.stores[s]?.in_stock);
+                  return (
+                    <div key={bottleName} style={{
+                      padding: "0.75rem 0",
+                      borderBottom: i < catBottles.length - 1 ? "1px solid #f3f4f6" : "none",
+                    }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "0.4rem" }}>
+                        <span style={{ fontWeight: 600, color: anyInStock ? "#111827" : "#6b7280", fontSize: "0.875rem" }}>
+                          {bottleName}
+                        </span>
+                        {entry.retail && (
+                          <span style={{ color: "#9ca3af", fontSize: "0.75rem", flexShrink: 0, marginLeft: "0.75rem" }}>
+                            ${entry.retail}
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem" }}>
+                        {stores.map((store) => {
+                          const inStock = entry.stores[store]?.in_stock;
+                          return (
+                            <span key={store} style={{
+                              fontSize: "0.7rem",
+                              fontWeight: 600,
+                              padding: "0.2rem 0.5rem",
+                              borderRadius: "9999px",
+                              background: inStock ? "#dcfce7" : "#f3f4f6",
+                              color: inStock ? "#166534" : "#9ca3af",
+                            }}>
+                              {shortStore(store)}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           );
