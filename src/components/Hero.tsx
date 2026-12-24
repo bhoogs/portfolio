@@ -14,11 +14,11 @@ export default function Hero() {
           </h2>
 
           <p className="text-base text-[#484850] leading-relaxed mb-4 max-w-md">
-            Hey There! My name is Brian and I&apos;m a technology leader working with enterprise level companies to deliver digital transformation.
+            I help enterprise organizations build the right Salesforce platform and the right team to run it.
           </p>
 
           <p className="text-base text-[#484850] leading-relaxed max-w-md">
-            I help organizations build the right team, use AI to move faster, and make confident decisions about how to invest in technology.
+            12+ years of platform ownership, delivery leadership, and hands-on architecture across global sales, service, operations, and marketing orgs.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 mt-8">
