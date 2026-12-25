@@ -105,6 +105,11 @@ const BOTTLE_INFO: Record<string, string> = {
   "Russell's Reserve 13 Year": "Wild Turkey, Lawrenceburg KY · 114.8 proof\n13 year · Single barrel · Cask strength\nHand-selected by master distiller Eddie Russell",
   "Stagg": "Buffalo Trace · ~130 proof (cask strength)\nNo age statement · Formerly 'Stagg Jr.'\nYounger sibling of BTAC George T. Stagg",
   "Still Austin Tanager Cigar Blend": "Still Austin Whiskey Co., Austin TX\nRye-forward mash bill · Proof varies\nCollaboration with premium cigar brand; rare and limited",
+  "E.H. Taylor Barrel Proof": "Buffalo Trace · ~130+ proof (cask strength)\nAnnual limited release · Barrel proof variation of the Taylor lineup\nAmong the hardest BT allocated bottles to find",
+  "Parker's Heritage Collection": "Heaven Hill, Louisville · 100+ proof\nAnnual limited release · Recipe varies each year\nPast editions include single barrel, wheat, and cask strength",
+  "Jack Daniel's 10 Year": "Jack Daniel's, Lynchburg TN · 86 proof · 10 year\nTennessee whiskey · Single barrel · Limited release\nAge-stated expression from the world's largest whiskey distillery",
+  "Jack Daniel's 12 Year": "Jack Daniel's, Lynchburg TN · 86 proof · 12 year\nTennessee whiskey · Single barrel · Limited release\nRarer age-stated expression; released in small quantities",
+  "Jack Daniel's 14 Year": "Jack Daniel's, Lynchburg TN · 86 proof · 14 year\nTennessee whiskey · Single barrel · Limited release\nMost age-stated of the limited JD lineup",
 };
 
 const CATEGORIES: { label: string; bottles: string[] }[] = [
@@ -118,6 +123,7 @@ const CATEGORIES: { label: string; bottles: string[] }[] = [
       "E.H. Taylor Small Batch",
       "E.H. Taylor Single Barrel",
       "E.H. Taylor Straight Rye",
+      "E.H. Taylor Barrel Proof",
     ],
   },
   {
@@ -162,6 +168,15 @@ const CATEGORIES: { label: string; bottles: string[] }[] = [
       "Russell's Reserve 13 Year",
       "Stagg",
       "Still Austin Tanager Cigar Blend",
+      "Parker's Heritage Collection",
+    ],
+  },
+  {
+    label: "Jack Daniel's Limited",
+    bottles: [
+      "Jack Daniel's 10 Year",
+      "Jack Daniel's 12 Year",
+      "Jack Daniel's 14 Year",
     ],
   },
 ];
