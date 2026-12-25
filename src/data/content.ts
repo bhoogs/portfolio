@@ -159,6 +159,15 @@ export const projects = [
     },
   },
   {
+    title: "Bourbon Radar",
+    description: "Daily allocated whiskey tracker for the Twin Cities. A Raspberry Pi scrapes 4 local liquor stores every morning using Playwright, pushes results to GitHub, and sends Pushover alerts when watchlist bottles are found. Monitors 35 bottles across Haskell's, Top Ten, Ace Spirits, and France 44 — plus raffle and lottery events at Haskell's, Surdyk's, and Zipps.",
+    tags: ["Raspberry Pi", "Python", "Playwright", "Next.js", "GitHub API", "Pushover"],
+    year: "2026",
+    image: "/projects/bourbon-radar.png",
+    link: "/bourbon",
+    category: "personal" as const,
+  },
+  {
     title: "What to Watch Dashboard",
     description: "",
     tags: ["Next.js", "TMDB API", "OMDb API"],
@@ -299,7 +308,37 @@ export const hobbies: Hobby[] = [
   },
 ];
 
-export const blogPosts = [
+export type InternalPost = {
+  title: string;
+  summary: string;
+  slug: string;
+  publication: string;
+  date: string;
+  draft?: boolean;
+};
+
+export type ExternalPost = {
+  title: string;
+  summary: string;
+  url: string;
+  publication: string;
+};
+
+export type BlogPost = InternalPost | ExternalPost;
+
+export function isInternal(post: BlogPost): post is InternalPost {
+  return "slug" in post;
+}
+
+export const blogPosts: BlogPost[] = [
+  {
+    title: "What the AI Doesn't Design",
+    summary: "Vibe coding lowers the cost of building software. It doesn't lower the cost of building the wrong software. A real example of where architectural judgment still earns its keep.",
+    slug: "what-the-ai-doesnt-design",
+    publication: "Brian Hoogerwerf",
+    date: "September 2026",
+    draft: true,
+  },
   {
     title: "Data 360: Does It Matter and Is My Organization Ready?",
     summary: "Explores Salesforce Data Cloud and why fragmented, siloed data is costing your organization — and how to know if you're ready to unify it.",
