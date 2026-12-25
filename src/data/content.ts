@@ -160,7 +160,7 @@ export const projects = [
   },
   {
     title: "Bourbon Radar",
-    description: "Daily allocated whiskey tracker for the Twin Cities. A Raspberry Pi scrapes 4 local liquor stores every morning using Playwright, pushes results to GitHub, and sends Pushover alerts when watchlist bottles are found. Monitors 35 bottles across Haskell's, Top Ten, Ace Spirits, and France 44 — plus raffle and lottery events at Haskell's, Surdyk's, and Zipps.",
+    description: "Daily allocated whiskey tracker for the Twin Cities. A Raspberry Pi scrapes local liquor stores every morning, pushes results to GitHub, and sends push notifications when watchlist bottles are found. Monitors 35 rare bottles and tracks raffle and lottery events across multiple stores.",
     tags: ["Raspberry Pi", "Python", "Playwright", "Next.js", "GitHub API", "Pushover"],
     year: "2026",
     image: "/projects/bourbon-radar.png",
